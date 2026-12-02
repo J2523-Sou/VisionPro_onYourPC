@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 
 class Gesture(Enum):
-    None = auto()
+    NONE = auto()
     PINCH_START = auto()
     PINCH_HOLD = auto()
     PINCH_END = auto()
@@ -44,54 +44,81 @@ class GestureDetector:
         )
 
 
+    
+
     def update_hand(self, side, hand, width, height):
         state = self.status[side]
 
+        # 前回のイベントを初期化
+        state.event = Gesture.NONE
+
+        # 手の認識消失
         if hand is None:
             self.reset_hand(side)
             return
 
+        # 親指と人差し指の距離
         d = self.distance(
-            hand[4], hand[8], width, height
+            hand[4], hand[8],
+            width, height
         )
 
+        # 手の基準長
         L = self.distance(
-            hand[0], hand[9], width, height
+            hand[0], hand[9],
+            width, height
         )
 
-        if L <= 1e-6:
+        # 不正な距離への対策
+        if (
+            not math.isfinite(d)
+            or not math.isfinite(L)
+            or L <= 1e-6
+        ):
             self.reset_hand(side)
             return
 
+        # 手の認識状態を更新
+        state.detected = True
+
+        # 正規化距離
         state.ratio = d / L
+
+        # ピンチ位置
         state.position = (
             (hand[4].x + hand[8].x) / 2 * width,
             (hand[4].y + hand[8].y) / 2 * height
         )
 
-        state.event = Gesture.NONE
-
+        # 操作の有効化
         if not state.armed:
             if state.ratio >= self.end_threshold:
                 state.armed = True
+
             return
 
+        # ピンチ開始判定
         if not state.pinched:
             if state.ratio <= self.start_threshold:
                 state.pinched = True
                 state.event = Gesture.PINCH_START
+
             return
 
+        # ピンチ終了判定
         if state.ratio >= self.end_threshold:
             state.pinched = False
             state.event = Gesture.PINCH_END
+
             return
 
+        # ピンチ継続
         state.event = Gesture.PINCH_HOLD
 
 
+
     def detect(self, hands, width, height):
-        for side in self.states:
+        for side in self.status:
             self.update_hand(
                 side,
                 hands.get(side),
@@ -101,7 +128,7 @@ class GestureDetector:
 
         self.update_hands_distance()
 
-        return self.states
+        return self.status
 
 
     def update_hands_distance(self):
