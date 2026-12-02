@@ -1,42 +1,48 @@
 import cv2
-import time
+import math
 from src.camera import Camera
+from src.hand import HandTracker
 
 def main():
     camera = Camera()
-
-    prev_time = time.perf_counter()
+    handtracker = HandTracker()
 
     try:
         while True:
             frame = camera.read()
-
-            now = time.perf_counter()
-            fps = 1 / (now - prev_time)
-            prev_time = now
+            hands = handtracker.detect(frame)
 
             height, width = frame.shape[:2]
 
-            preview = cv2.flip(frame, 1)
+            if hands:
+                hand = hands[0]
 
-            cv2.putText(       # 各種情報を表示
-                preview,
-                f"{width}x{height} | {fps:.1f} FPS",
-                (20, 40),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                1,
-                (0, 255, 0),
-                2
-            )
+                thumb = hand[4]
+                index = hand[8]
 
-            cv2.imshow("Camera", preview)
+                p1 = (int(thumb.x * width), int(thumb.y * height))
+                p2 = (int(index.x * width), int(index.y * height))
+
+                distance = math.dist(p1, p2)
+
+                # # print(distance)
+                # if distance < 40:
+                #     print("clicked")
+
+                cv2.circle(frame, p1, 5, (0, 255, 0), -1)
+                cv2.circle(frame, p2, 5, (0, 255, 0), -1)
+                cv2.line(frame, p1, p2, (0, 255, 0), 2)
+
+            cv2.imshow("Hand Tracking", cv2.flip(frame, 1))
 
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
 
     finally:
+        handtracker.release()
         camera.release()
-        cv2.destroyAllWindows
+        cv2.destroyAllWindows()
+
 
 if __name__ == "__main__":
     main()
