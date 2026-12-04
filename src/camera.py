@@ -5,7 +5,7 @@ import cv2
 
 class Camera:
     # コンストラクタ
-    def __init__(self, device=0, width=1920, height=1080, fps=30):
+    def __init__(self, device=0, width=640, height=480, fps=30):
         self.cap = cv2.VideoCapture(device)     # device番のカメラを開く
 
         if not self.cap.isOpened():     # カメラ起動のエラー処理
