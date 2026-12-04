@@ -12,35 +12,39 @@ class InputController:
     def click(self) -> None:
         pyautogui.click(button="left")
 
-    # 右クリック
-    def right_click(self) -> None:
-        pyautogui.click(button="right")
+    # # 右クリック
+    # def right_click(self) -> None:
+    #     pyautogui.click(button="right")
 
-    # スクロールダウン
-    def mouse_down(self) -> None:
-        pyautogui.mouseDown(button="left")
+    # # 左クリックを押す
+    # def mouse_down(self) -> None:
+    #     pyautogui.mouseDown(button="left")
 
-    # スクロールアップ
-    def mouse_up(self) -> None:
-        pyautogui.mouseUp(button="left")
+    # # 左クリックを離す
+    # def mouse_up(self) -> None:
+    #     pyautogui.mouseUp(button="left")
 
-    # 
-    def move_to(self, x: int, y: int) -> None:
-        pyautogui.moveTo(x, y)
+    # # カーソルを指定座標へ移動させる
+    # def move_to(self, x: int, y: int) -> None:
+    #     pyautogui.moveTo(x, y)
 
-    def move_relative(self, dx: int, dy: int) -> None:
-        pyautogui.moveRel(dx, dy)
+    # # 現在位置から指定距離カーソルを移動させる
+    # def move_relative(self, dx: int, dy: int) -> None:
+    #     pyautogui.moveRel(dx, dy)
 
-    # カーソル位置取得
-    def position(self) -> tuple[int, int]:
-        return tuple(pyautogui.position())
+    # # カーソル位置取得
+    # def position(self) -> tuple[int, int]:
+    #     return tuple(pyautogui.position())
 
-    def screen_size(self) -> tuple[int, int]:
-        return tuple(pyautogui.size())
+    # # 画面サイズを取得
+    # def screen_size(self) -> tuple[int, int]:
+    #     return tuple(pyautogui.size())
 
+    # スクロールする
     def scroll(self, amount: int) -> None:
         pyautogui.scroll(amount)
 
+    # 左クリックを指定の状態に変更する
     def set_left_button(self, pressed: bool) -> None:
 
         # 状態が変化していない場合は何もしない
@@ -54,6 +58,7 @@ class InputController:
         else:
             self.release()
 
+    # 終了処理
     def release(self) -> None:
         if not self.left_pressed:
             return
@@ -69,7 +74,7 @@ class InputController:
         finally:
             pyautogui.FAILSAFE = failsafe
 
-    
+    # ズーム（キーボードショートカットを用いる）
     def zoom(self, steps: int) -> None:
         if steps == 0:
             return
