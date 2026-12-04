@@ -29,8 +29,8 @@ class HandState:
 class GestureDetector:
     # コンストラクタ
     def __init__(self):
-        self.start_threshold = 0.2
-        self.end_threshold = 0.3
+        self.start_threshold = 0.18
+        self.end_threshold = 0.35
 
         self.status = {
             "Left": HandState(),
