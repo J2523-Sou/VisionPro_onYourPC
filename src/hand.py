@@ -1,3 +1,6 @@
+# hand.py
+# 手のランドマークを検出して返す処理
+
 import cv2
 import mediapipe as mp
 import time
@@ -32,7 +35,7 @@ class HandTracker:
 
         self.last_timestamp = -1
 
-
+    # 手のランドマークを返す
     def detect(self, frame) -> dict[str, list[NormalizedLandmark]]:
 
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -47,6 +50,7 @@ class HandTracker:
 
         self.last_timestamp = timestamp
 
+        # 検出処理
         result = self.landmaker.detect_for_video(
             image, timestamp
         )
@@ -76,6 +80,6 @@ class HandTracker:
 
         return hands
 
-
+    # 終了処理
     def release(self):
         self.landmaker.close()

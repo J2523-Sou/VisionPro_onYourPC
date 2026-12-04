@@ -1,8 +1,11 @@
+# gesture.py
+# 手のランドマークからイベントを判定する処理
+
 import math
 from enum import Enum, auto
 from dataclasses import dataclass
 
-
+# イベント判定
 class Gesture(Enum):
     NONE = auto()
     PINCH_START = auto()
@@ -10,7 +13,7 @@ class Gesture(Enum):
     PINCH_END = auto()
     TRACKING_LOST = auto()
 
-
+# 状態格納用
 @dataclass
 class HandState:
     detected: bool = False
@@ -22,8 +25,9 @@ class HandState:
 
     event: Gesture = Gesture.NONE
 
-
+# 判定処理本体
 class GestureDetector:
+    # コンストラクタ
     def __init__(self):
         self.start_threshold = 0.2
         self.end_threshold = 0.3
@@ -35,7 +39,7 @@ class GestureDetector:
 
         self.hands_distance: float | None = None
 
-
+    # 2点間のピクセル座標計算
     @staticmethod
     def distance(p1, p2, width, height):
         return math.dist(
@@ -43,9 +47,7 @@ class GestureDetector:
             (p2.x * width, p2.y * height)
         )
 
-
-    
-
+    # 手の状態を更新する
     def update_hand(self, side, hand, width, height):
         state = self.status[side]
 
@@ -115,8 +117,7 @@ class GestureDetector:
         # ピンチ継続
         state.event = Gesture.PINCH_HOLD
 
-
-
+    # 外部から呼び出される関数
     def detect(self, hands, width, height):
         for side in self.status:
             self.update_hand(
@@ -130,7 +131,7 @@ class GestureDetector:
 
         return self.status
 
-
+    # ピンチ位置間の距離を計算
     def update_hands_distance(self):
         left = self.status["Left"]
         right = self.status["Right"]
@@ -148,7 +149,7 @@ class GestureDetector:
         else:
             self.hands_distance = None
 
-
+    # HandStateを初期化
     def reset_hand(self, side):
         was_detected = self.status[side].detected
 
@@ -157,7 +158,7 @@ class GestureDetector:
         if was_detected:
             self.status[side].event = Gesture.TRACKING_LOST
 
-
+    # 左右両方のHandStateを初期化
     def result(self):
         self.reset_hand("Left")
         self.reset_hand("Right")

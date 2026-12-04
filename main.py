@@ -1,8 +1,5 @@
-
 import time
-
 from contextlib import ExitStack
-
 from src.camera import Camera
 from src.hand import HandTracker
 from src.gesture import GestureDetector
@@ -15,27 +12,28 @@ from src.controller import InputController
 
 
 def main():
+    # ExitStackにより終了処理を一括で実行
     with ExitStack() as stack:
 
-        # カメラ初期化
+        # カメラインスタンス生成
         camera = Camera()
         stack.callback(camera.release)
 
-        # 手の認識器初期化
+        # hand認識器インスタンス生成
         tracker = HandTracker()
         stack.callback(tracker.release)
 
-        # ジェスチャー判定器
+        # gesture判定器インスタンス生成
         gesture = GestureDetector()
 
-        # 操作判定器
+        # 操作判定器インスタンス生成
         interaction = InteractionController()
 
-        # OS操作
+        # OS操作インスタンス生成
         controller = InputController()
         stack.callback(controller.release)
 
-        # ウィンドウ表示
+        # ウィンドウ表示インスタンス生成
         display = Display()
         stack.callback(display.release)
 
@@ -52,6 +50,7 @@ def main():
             # カメラ映像取得
             frame = camera.read()
 
+            # 縦横比を取得
             height, width = frame.shape[:2]
 
             # 手のランドマーク認識

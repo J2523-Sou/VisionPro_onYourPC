@@ -1,12 +1,13 @@
+# interaction.py
+# 手のイベントから操作に変換する処理
 
 import math
 import time
-
 from enum import Enum, auto
 from dataclasses import dataclass
 from src.gesture import Gesture, HandState
 
-
+# 操作の定義
 class InteractionMode(Enum):
     IDLE = auto()
     PENDING = auto()
@@ -15,7 +16,7 @@ class InteractionMode(Enum):
     ZOOM = auto()
     BLOCKED = auto()
 
-
+# 外部へ渡す値
 @dataclass(frozen=True)
 class InteractionCommand:
     pressed: bool = False
@@ -23,8 +24,9 @@ class InteractionCommand:
     scroll: int = 0
     zoom: int = 0
 
-
+# 処理本体
 class InteractionController:
+    # コンストラクタ
     def __init__(self):
         self.mode = InteractionMode.IDLE
         self.active_hand: str | None = None
@@ -38,8 +40,9 @@ class InteractionController:
         self.hold_time = 0.5
         self.scroll_threshold = 0.05
         self.scroll_step = 0.01
-        self.zoom_step = 1.08
+        self.zoom_step = 1.5
 
+    # 操作状態の初期化
     def reset(self):
         self.mode = InteractionMode.IDLE
         self.active_hand = None
@@ -49,12 +52,14 @@ class InteractionController:
         self.last_y = 0.0
         self.last_distance = 0.0
 
+    # 操作を停止する
     def block(self) -> InteractionCommand:
         self.reset()
         self.mode = InteractionMode.BLOCKED
 
         return InteractionCommand()
 
+    # 判定関数
     def update(
         self,
         states: dict[str, HandState],
@@ -201,6 +206,7 @@ class InteractionController:
 
         return InteractionCommand()
 
+    # スクロール量の計算
     def update_scroll(
         self,
         y: float
@@ -221,6 +227,7 @@ class InteractionController:
 
         return InteractionCommand(scroll=-steps)
 
+    # ズーム量の計算
     def update_zoom(
         self,
         distance: float

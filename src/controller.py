@@ -3,28 +3,35 @@ import platform
 
 
 class InputController:
+    # コンストラクタ
     def __init__(self):
         pyautogui.FAILSAFE = True
         self.left_pressed = False
 
+    # 左クリック
     def click(self) -> None:
         pyautogui.click(button="left")
 
+    # 右クリック
     def right_click(self) -> None:
         pyautogui.click(button="right")
 
+    # スクロールダウン
     def mouse_down(self) -> None:
         pyautogui.mouseDown(button="left")
 
+    # スクロールアップ
     def mouse_up(self) -> None:
         pyautogui.mouseUp(button="left")
 
+    # 
     def move_to(self, x: int, y: int) -> None:
         pyautogui.moveTo(x, y)
 
     def move_relative(self, dx: int, dy: int) -> None:
         pyautogui.moveRel(dx, dy)
 
+    # カーソル位置取得
     def position(self) -> tuple[int, int]:
         return tuple(pyautogui.position())
 
@@ -62,6 +69,7 @@ class InputController:
         finally:
             pyautogui.FAILSAFE = failsafe
 
+    
     def zoom(self, steps: int) -> None:
         if steps == 0:
             return
